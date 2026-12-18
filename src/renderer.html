@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ARTEX para Windows</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:#12101c; color:#ece9f7; }
+  header { display:flex; align-items:center; gap:16px; padding:22px 28px 8px; }
+  header img { width:56px; height:56px; border-radius:14px; }
+  h1 { margin:0; font-size:26px; letter-spacing:.5px; }
+  .sub { color:#a79fd0; margin-top:2px; font-size:13.5px; }
+  main { padding:14px 28px 28px; display:flex; flex-direction:column; gap:14px; }
+  .tarjeta { background:#1c1930; border:1px solid #2e2a4d; border-radius:14px; padding:16px 18px; }
+  .aviso { border-color:#7a5a1e; background:#2a2113; }
+  .aviso b { color:#ffcf7a; }
+  .aviso p { margin:6px 0 0; font-size:13.5px; line-height:1.5; color:#f0e2c8; }
+  #estadoLinea { font-size:16px; font-weight:600; display:flex; align-items:center; gap:10px; }
+  .punto { width:12px; height:12px; border-radius:50%; background:#8a84b8; flex:none; }
+  .punto.listo { background:#3ddc84; } .punto.error { background:#ff5c5c; }
+  .punto.arrancando { background:#ffcf7a; animation:pulso 1s infinite alternate; }
+  @keyframes pulso { from { opacity:.4; } to { opacity:1; } }
+  #pasos { margin:12px 0 0; padding:0; list-style:none; font-size:13.5px; color:#c9c3e8; }
+  #pasos li { padding:3px 0 3px 22px; position:relative; line-height:1.45; }
+  #pasos li::before { content:"•"; position:absolute; left:6px; color:#8a84b8; }
+  #pasos li.ok::before { content:"✓"; color:#3ddc84; left:3px; }
+  #pasos li.mal::before { content:"✗"; color:#ff5c5c; left:3px; }
+  .botones { display:flex; flex-wrap:wrap; gap:10px; }
+  button { font:inherit; font-size:14px; border-radius:10px; border:1px solid #453f75;
+           background:#272242; color:#ece9f7; padding:10px 16px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#332d59; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.principal { background:#6b34db; border-color:#6b34db; font-weight:600; padding:12px 22px; font-size:15px; }
+  button.principal:hover:not(:disabled) { background:#7d47e8; }
+  button.peligro { border-color:#7a2e2e; }
+  .token { display:none; }
+  .token.visible { display:block; border-color:#2e7a4d; background:#12261b; }
+  .token code { display:block; word-break:break-all; background:#0c1a12; padding:10px 12px;
+                border-radius:8px; margin:10px 0; font-size:14px; }
+  .token p { margin:0; font-size:13.5px; line-height:1.5; color:#cdeeda; }
+  .llmLinea { font-size:13.5px; color:#c9c3e8; line-height:1.5; }
+  .pie { color:#7d76a8; font-size:12px; line-height:1.6; }
+  .pie a { color:#a79fd0; }
+  /* Modal LLM */
+  #modal { position:fixed; inset:0; background:rgba(8,6,18,.78); display:none;
+           align-items:center; justify-content:center; padding:20px; }
+  #modal.visible { display:flex; }
+  .modalCaja { background:#1c1930; border:1px solid #453f75; border-radius:16px;
+               padding:24px; width:560px; max-width:100%; max-height:92vh; overflow:auto; }
+  .modalCaja h2 { margin:0 0 6px; font-size:20px; }
+  .modalCaja p { color:#c9c3e8; font-size:13.5px; line-height:1.55; }
+  label { display:block; font-size:13px; color:#a79fd0; margin:14px 0 5px; }
+  select, input { width:100%; font:inherit; font-size:14px; padding:10px 12px; border-radius:9px;
+                  border:1px solid #453f75; background:#12101c; color:#ece9f7; }
+  .ayuda { font-size:12.5px; color:#8a84b8; margin-top:5px; line-height:1.45; }
+  #llmErrores { color:#ff8f8f; font-size:13.5px; margin-top:12px; line-height:1.5; white-space:pre-line; }
+  .modalBotones { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="ARTEX">
+  <div>
+    <h1>ARTEX para Windows</h1>
+    <div class="sub">ARTEX original 0.7.2 · versión ligera sin Docker · todo corre en este PC</div>
+  </div>
+</header>
+<main>
+  <section class="tarjeta aviso">
+    <b>⚠ Modo ligero sin Docker — lee esto</b>
+    <p>Sin contenedores aislados, los comandos que el agente ejecute corren <b>directamente en este PC</b>.
+    Úsalo solo contra sistemas tuyos o con autorización expresa. Mantén las <b>aprobaciones activadas</b>
+    en el panel y <b>no actives el modo Turbo</b>. Revisa cada comando antes de aprobarlo.</p>
+  </section>
+
+  <section class="tarjeta">
+    <div id="estadoLinea"><span class="punto" id="punto"></span><span id="estadoTexto">Preparando…</span></div>
+    <ul id="pasos"></ul>
+  </section>
+
+  <section class="tarjeta token" id="tokenCaja">
+    <p><b>Primera vez:</b> abre el panel, pega este token de configuración en la página
+    <b>/setup</b> y crea tu contraseña de administrador (mínimo 12 caracteres).
+    El token es de un solo uso y no se guarda en los registros.</p>
+    <code id="tokenTexto"></code>
+    <div class="botones">
+      <button id="btnCopiarToken">Copiar token</button>
+      <button id="btnAbrirPanel2" class="principal">Abrir el panel</button>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="botones">
+      <button id="btnAbrirPanel" class="principal" disabled>Abrir el panel de ARTEX</button>
+      <button id="btnLlm">Configurar modelo de IA</button>
+      <button id="btnReiniciar">Reiniciar servicios</button>
+    </div>
+    <p class="llmLinea" id="llmLinea"></p>
+    <div class="botones">
+      <button id="btnDatos">Abrir carpeta de datos</button>
+      <button id="btnDiagnostico">Copiar diagnóstico (sin secretos)</button>
+      <button id="btnSalir" class="peligro">Detener todo y salir</button>
+    </div>
+  </section>
+
+  <p class="pie">
+    ARTEX es software libre AGPL-3.0 de sus autores; esta aplicación lo incluye sin modificar.
+    Código fuente: https://github.com/BaaRai/ARTEX · PostgreSQL portable oficial de EnterpriseDB incluido.
+    El panel escucha solo en 127.0.0.1 (este PC); nadie de tu red puede entrar.
+    Tus tareas, hallazgos y claves quedan en tu carpeta de datos y se conservan al desinstalar.
+  </p>
+</main>
+
+<div id="modal">
+  <div class="modalCaja">
+    <h2 id="modalTitulo">Modelo de IA para los agentes</h2>
+    <p>ARTEX necesita un modelo de IA para que sus agentes trabajen. Elige un proveedor,
+    escribe el modelo y pega tu clave. La clave se guarda <b>cifrada en este PC</b> (DPAPI de Windows)
+    y nunca sale de aquí salvo hacia tu proveedor. Puedes saltar este paso y configurarlo
+    después en el panel, en <b>System → LLM</b>.</p>
+    <label for="llmPreset">Proveedor</label>
+    <select id="llmPreset"></select>
+    <label for="llmBase">URL base</label>
+    <input id="llmBase" type="text" spellcheck="false" placeholder="https://…">
+    <label for="llmModelo">Modelo</label>
+    <input id="llmModelo" type="text" spellcheck="false" placeholder="nombre exacto del modelo">
+    <div id="llmClaveCaja">
+      <label for="llmClave">Clave API</label>
+      <input id="llmClave" type="password" spellcheck="false" placeholder="pega tu clave (no se muestra)">
+    </div>
+    <div class="ayuda" id="llmAyuda"></div>
+    <div id="llmErrores"></div>
+    <div class="modalBotones">
+      <button id="btnGuardarLlm" class="principal">Guardar y usar este modelo</button>
+      <button id="btnSaltarLlm">Saltar por ahora</button>
+    </div>
+  </div>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+ARTEX para Windows v1.0 — avisos de licencias y uso
+====================================================
+
+1) ARTEX (el programa original, sin modificar)
+------------------------------------------------
+Esta aplicación incluye el ejecutable original artex.exe 0.7.2, sus
+habilidades (skills/), listas de palabras (wordlists/) y su README,
+tal como se publicaron, sin cambios.
+
+ARTEX es software libre bajo la licencia GNU Affero General Public
+License v3.0 (AGPL-3.0). Código fuente y licencia completa:
+  https://github.com/BaaRai/ARTEX
+
+Si modificas ARTEX y lo ofreces a otros por red, la AGPL-3.0 te obliga
+a publicar el código fuente completo correspondiente.
+
+Uso permitido (términos de los mantenedores de ARTEX): solo contra
+sistemas que sean tuyos o que estés explícitamente autorizado a probar
+(tu laboratorio, activos de tu organización, o programas de bug bounty
+dentro de su alcance y reglas). Queda prohibido escanear, explotar o
+atacar sistemas sin autorización, robar datos, extorsionar o causar
+denegación de servicio. La responsabilidad legal del uso es tuya.
+
+Esta versión ligera corre SIN Docker y SIN sandbox de contenedores
+(ARTEX_SANDBOX=off): los comandos del agente se ejecutan directamente
+en este PC. Mantén las aprobaciones activadas y no uses el modo Turbo.
+
+2) PostgreSQL portable incluido
+-------------------------------
+PostgreSQL 17.12 (binarios Windows x64 oficiales de EnterpriseDB,
+https://www.enterprisedb.com/download-postgresql-binaries), recortado
+de pgAdmin/StackBuilder/documentación para que pese menos.
+Licencia PostgreSQL: ver pgsql/server_license.txt y
+pgsql/commandlinetools_3rd_party_licenses.txt dentro de la instalación.
+
+3) Runtime de Microsoft
+-----------------------
+vcruntime140.dll, vcruntime140_1.dll y msvcp140.dll provienen del
+paquete oficial Microsoft Visual C++ Redistributable
+(https://aka.ms/vs/17/release/vc_redist.x64.exe), necesarios para que
+PostgreSQL arranque en un Windows sin ese runtime instalado.
+
+4) Lanzador
+-----------
+La ventana lanzadora en español es código propio de este paquete y se
+distribuye junto a ARTEX bajo AGPL-3.0. Es un paquete privado, sin
+firma comercial: Windows SmartScreen puede mostrar un aviso al
+instalar; elige "Más información" → "Ejecutar de todas formas" solo si
+confías en quien te entregó el archivo.

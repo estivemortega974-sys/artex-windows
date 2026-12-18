@@ -1,0 +1,68 @@
+{
+  "author": "ARTEX para Windows",
+  "build": {
+    "appId": "com.artex.windows",
+    "asar": true,
+    "compression": "normal",
+    "directories": {
+      "output": "releases"
+    },
+    "extraResources": [
+      {
+        "from": "vendor/artex",
+        "to": "artex"
+      },
+      {
+        "from": "vendor/pgsql",
+        "to": "pgsql"
+      },
+      {
+        "from": "build/AVISOS-LICENCIAS.txt",
+        "to": "AVISOS-LICENCIAS.txt"
+      }
+    ],
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "ARTEX-Windows-v${version}.exe",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "oneClick": false,
+      "perMachine": false,
+      "shortcutName": "ARTEX",
+      "uninstallDisplayName": "ARTEX para Windows"
+    },
+    "productName": "ARTEX",
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ]
+    },
+    "afterPack": "scripts/after-pack.js"
+  },
+  "description": "ARTEX para Windows: lanzador en español con el ARTEX original 0.7.2 intacto y PostgreSQL portable incluido. Opción ligera sin Docker, solo para uso autorizado.",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "AGPL-3.0-only",
+  "main": "src/main.js",
+  "name": "artex-windows",
+  "private": true,
+  "scripts": {
+    "dist": "electron-builder --win nsis --x64",
+    "test": "node --test test/*.test.js"
+  },
+  "version": "1.0.0"
+}
